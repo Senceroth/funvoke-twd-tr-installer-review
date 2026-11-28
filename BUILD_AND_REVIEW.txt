@@ -1,0 +1,83 @@
+FunVoke Turkish Patch 0.1.2 - installer source and review instructions
+
+TARGET
+Nexus mod: https://www.nexusmods.com/thewalkingdeadthetelltaledefinitiveseries/mods/358
+Quarantined file ID: 609
+Uploaded name: FunVoke Turkce Yama - 0.1.2 EXE Installer
+Binary: FunVoke_TWD_TR_0.1.2_Kurulum.exe
+SHA-256: 8a7a80fe39dce36cc0c5aad7587938e09a813a3ec5e45935fe8801efb1975a88
+The existing ZIP (file 608) remains the manual installation option.
+
+CONTENTS AND PROVENANCE
+scripts/installer_gui.py: complete application entry point (Tkinter GUI).
+scripts/install_series.py: complete installation/update/removal engine.
+scripts/build_installer.py: unchanged original production build script.
+scripts/test_installer.py: isolated engine regression test, using temporary data.
+installer-data/: 72 data files extracted directly from the uploaded EXE and
+compared with the original build staging directory. Includes the 70 patch files,
+build report, and known-version manifests. These are the existing patch data,
+not a copy of the full game. No installed game is required to build the EXE.
+requirements-build.txt: installed versions captured from the build environment.
+verification.json: source/EXE code comparison and embedded-data verification.
+SHA256SUMS.json: hashes of the review package contents.
+
+The two runtime source modules were compiled with Python 3.14.0 and compared
+against the corresponding code objects extracted from the uploaded EXE.
+Only code filename paths were normalized; the code-object comparison passed.
+The original builder and tests are supporting source, not executable modules
+embedded in the installer. This package does not claim an antivirus clearance.
+
+BUILD ON WINDOWS x64
+Use CPython 3.14.0 x64 with Tcl/Tk installed (official Python Windows installer).
+Extract this package to a writable folder. Open PowerShell there:
+
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\.venv\Scripts\python.exe -c "import tkinter; t=tkinter.Tcl(); print(t.eval('info patchlevel'))"
+.\.venv\Scripts\python.exe scripts/test_installer.py
+.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --onefile --windowed --name FunVoke_TWD_TR_0.1.2_Kurulum --distpath dist --workpath build --specpath . --add-data "installer-data;installer-data" scripts/installer_gui.py
+
+Output: dist/FunVoke_TWD_TR_0.1.2_Kurulum.exe
+The command uses the same entry point, payload and bundling options as the
+original production builder. It directly consumes the included staged payload,
+so reviewers do not need to obtain the three historical distribution ZIPs.
+Do not run scripts/build_installer.py in this review bundle: that unchanged
+production script expects the original project's output/distribution ZIPs.
+Expected Tcl version in the original environment: 8.6.15. If Tcl initialization
+fails or PyInstaller excludes tkinter, resolve the environment issue before
+distributing anything. The original build required a normal Windows process
+outside the agent sandbox. Do not disable antivirus software to build or run it.
+A rebuilt EXE is not promised to have an identical hash: paths, build timestamps
+and tool environments can affect the binary. The hash above identifies the
+existing quarantined upload, which has not been replaced.
+
+BEHAVIOR FOR REVIEW
+- Offline application; application code makes no network requests.
+- Reads Steam registry paths and library manifests to locate app 1449690.
+- A user may select another folder; WDC.exe and Archives must exist.
+- Kur = install; Guncelle = update from bundled data; Kaldir = remove.
+- Uses tasklist to refuse changes while WDC.exe is running.
+- Checks a strict patch filename allowlist and SHA-256 values before changes.
+- Writes patch overlays, temporary transaction files and FunVoke-install.json
+  inside the selected game's Archives directory. Updates/removes tracked files.
+- Recognizes earlier manual installations only if the entire set matches a
+  bundled known-version manifest. Refuses unknown or modified patch files.
+- Does not intentionally modify original game archives or save games.
+- No service, scheduled task, startup entry, telemetry or automatic downloader.
+- Unsigned PyInstaller one-file app; its normal bootloader unpacks bundled
+  Python/Tk/data into a temporary directory. No automatic UAC elevation.
+
+TESTING
+Run scripts/test_installer.py as above; it creates a temporary fake game folder
+and mocks process enumeration. It covers update/removal/reinstall, preservation
+of an unrelated original file, unknown/modified patch rejection, running-game
+rejection, and rollback after a simulated receipt write failure.
+Previous GUI smoke testing used a separate fake game directory, never a live
+installation as a destructive test target. No independent antivirus safety
+conclusion is inferred from those functional tests.
+
+SHARING
+Prepared for Nexus staff review. No blanket permission to reupload, repackage
+or use the patch in other projects is granted. Keep the quarantined upload in
+place for review. Source can be hosted at an accessible review URL before
+sending the request; sharing location is not yet assigned in this package.
